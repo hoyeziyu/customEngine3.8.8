@@ -224,6 +224,8 @@ export class WebGPUCommandBuffer extends CommandBuffer {
         this._numDrawCalls = 0;
         this._numInstances = 0;
         this._numTris = 0;
+        this._numVerts = 0;
+        this._numIndices = 0;
     }
 
     public end (): void {
@@ -546,6 +548,7 @@ export class WebGPUCommandBuffer extends CommandBuffer {
         ++this._numDrawCalls;
         this._numInstances += inputAssembler.instanceCount;
         const indexCount = inputAssembler.indexCount || inputAssembler.vertexCount;
+        this._accumulateGeometryStats(inputAssembler.vertexCount, inputAssembler.indexCount, inputAssembler.instanceCount);
         if (this._curGPUPipelineState) {
             const gpuPrimitive = this._curGPUPipelineState.gpuPrimitive;
             switch (gpuPrimitive) {
@@ -652,6 +655,8 @@ export class WebGPUCommandBuffer extends CommandBuffer {
             this._numDrawCalls += WebGPUCmdBuff._numDrawCalls;
             this._numInstances += WebGPUCmdBuff._numInstances;
             this._numTris += WebGPUCmdBuff._numTris;
+            this._numVerts += WebGPUCmdBuff._numVerts;
+            this._numIndices += WebGPUCmdBuff._numIndices;
         }
     }
 

@@ -128,6 +128,22 @@ export abstract class Device {
     }
 
     /**
+     * @en Number of vertices currently recorded.
+     * @zh 渲染顶点数量。
+     */
+    get numVerts (): number {
+        return this._numVerts;
+    }
+
+    /**
+     * @en Number of indices currently recorded.
+     * @zh 渲染索引数量。
+     */
+    get numIndices (): number {
+        return this._numIndices;
+    }
+
+    /**
      * @en Total memory size currently allocated.
      * @zh 内存状态。
      */
@@ -171,6 +187,10 @@ export abstract class Device {
     protected _numInstances = 0;
     /** @mangle */
     protected _numTris = 0;
+    /** @mangle */
+    protected _numVerts = 0;
+    /** @mangle */
+    protected _numIndices = 0;
     /** @mangle */
     protected _memoryStatus = new MemoryStatus();
     /** @mangle */

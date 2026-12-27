@@ -31,6 +31,8 @@ export class WebGPUQueue extends Queue {
     public numDrawCalls = 0;
     public numInstances = 0;
     public numTris = 0;
+    public numVerts = 0;
+    public numIndices = 0;
 
     private _nativeQueue: GPUQueue | null = null;
     private _isAsync = false;
@@ -53,6 +55,8 @@ export class WebGPUQueue extends Queue {
                 this.numDrawCalls += cmdBuff.numDrawCalls;
                 this.numInstances += cmdBuff.numInstances;
                 this.numTris += cmdBuff.numTris;
+                this.numVerts += cmdBuff.numVerts;
+                this.numIndices += cmdBuff.numIndices;
             }
         }
     }
@@ -61,5 +65,7 @@ export class WebGPUQueue extends Queue {
         this.numDrawCalls = 0;
         this.numInstances = 0;
         this.numTris = 0;
+        this.numVerts = 0;
+        this.numIndices = 0;
     }
 }

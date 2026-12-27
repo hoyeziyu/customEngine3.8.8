@@ -62,6 +62,10 @@ interface IProfilerState {
     draws: ICounterOption;
     instances: ICounterOption;
     tricount: ICounterOption;
+    vertcount: ICounterOption;
+    indexcount: ICounterOption;
+    saveddraw: ICounterOption;
+    quadcount: ICounterOption;
     logic: ICounterOption;
     physics: ICounterOption;
     render: ICounterOption;
@@ -76,6 +80,10 @@ const _profileInfo = {
     frame: { desc: 'Frame time (ms)', min: 0, max: 50, average: _average },
     instances: { desc: 'Instance Count', isInteger: true },
     tricount: { desc: 'Triangle', isInteger: true },
+    vertcount: { desc: 'Vertex', isInteger: true },
+    indexcount: { desc: 'Index', isInteger: true },
+    saveddraw: { desc: 'Saved Draw', isInteger: true },
+    quadcount: { desc: 'Quad', isInteger: true },
     logic: { desc: 'Game Logic (ms)', min: 0, max: 50, average: _average, color: '#080' },
     physics: { desc: 'Physics (ms)', min: 0, max: 50, average: _average },
     render: { desc: 'Renderer (ms)', min: 0, max: 50, average: _average, color: '#f90' },
@@ -86,10 +94,10 @@ const _profileInfo = {
 
 const _constants = {
     fontSize: 23,
-    quadHeight: 0.4,
+    quadHeight: 0.55,
     segmentsPerLine: 8,
     textureWidth: 280,
-    textureHeight: 280,
+    textureHeight: 512,
 };
 
 export class Profiler extends System {
@@ -590,6 +598,11 @@ export class Profiler extends System {
         (profilerStats.bufferMemory.counter as PerfCounter).value = device.memoryStatus.bufferSize / (1024 * 1024);
         (profilerStats.textureMemory.counter as PerfCounter).value = device.memoryStatus.textureSize / (1024 * 1024);
         (profilerStats.tricount.counter as PerfCounter).value = device.numTris;
+        (profilerStats.vertcount.counter as PerfCounter).value = device.numVerts;
+        (profilerStats.indexcount.counter as PerfCounter).value = device.numIndices;
+        (profilerStats.saveddraw.counter as PerfCounter).value = Math.max(device.numInstances - device.numDrawCalls, 0);
+        const batcher2D = director.root ? director.root.batcher2D : null;
+        (profilerStats.quadcount.counter as PerfCounter).value = batcher2D ? batcher2D.stats.quads : 0;
 
         let i = 0;
         const view = this.digitsData;

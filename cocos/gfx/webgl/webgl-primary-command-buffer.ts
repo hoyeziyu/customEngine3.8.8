@@ -76,6 +76,7 @@ export class WebGLPrimaryCommandBuffer extends WebGLCommandBuffer {
             ++this._numDrawCalls;
             this._numInstances += info.instanceCount;
             const indexCount = info.indexCount || info.vertexCount;
+            this._accumulateGeometryStats(info.vertexCount, info.indexCount, info.instanceCount);
             if (this._curGPUPipelineState) {
                 const glPrimitive = this._curGPUPipelineState.glPrimitive;
                 switch (glPrimitive) {

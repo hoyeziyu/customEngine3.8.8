@@ -88,6 +88,22 @@ export abstract class CommandBuffer extends GFXObject {
         return this._numTris;
     }
 
+    /**
+     * @en Number of vertices currently recorded.
+     * @zh 绘制顶点数量。
+     */
+    get numVerts (): number {
+        return this._numVerts;
+    }
+
+    /**
+     * @en Number of indices currently recorded.
+     * @zh 绘制索引数量。
+     */
+    get numIndices (): number {
+        return this._numIndices;
+    }
+
     /** @mangle */
     protected _queue: Queue | null = null;
     /** @mangle */
@@ -98,6 +114,28 @@ export abstract class CommandBuffer extends GFXObject {
     protected _numInstances = 0;
     /** @mangle */
     protected _numTris = 0;
+    /** @mangle */
+    protected _numVerts = 0;
+    /** @mangle */
+    protected _numIndices = 0;
+
+    /**
+     * Accumulate submitted vertex/index counts for the current draw.
+     * Indexed draws use indexCount; non-indexed draws fall back to vertexCount.
+     * Vertex count is recorded for non-indexed draws, and for indexed draws only when vertexCount > 0.
+     */
+    protected _accumulateGeometryStats (vertexCount: number, indexCount: number, instanceCount: number): void {
+        const instanceFactor = Math.max(instanceCount, 1);
+        if (indexCount > 0) {
+            this._numIndices += indexCount * instanceFactor;
+            if (vertexCount > 0) {
+                this._numVerts += vertexCount * instanceFactor;
+            }
+        } else {
+            this._numVerts += vertexCount * instanceFactor;
+            this._numIndices += vertexCount * instanceFactor;
+        }
+    }
 
     constructor () {
         super(ObjectType.COMMAND_BUFFER);

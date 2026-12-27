@@ -56,6 +56,30 @@ import type { Director } from '../../game/director';
 let sorting2DCount = 0;
 
 /**
+ * @en Per-frame 2D renderer statistics, similar to Hazel Renderer2D stats.
+ * @zh 每帧 2D 渲染统计，对标 Hazel Renderer2D Stats。
+ */
+export interface IBatcher2DStats {
+    batches: number;
+    quads: number;
+    vertices: number;
+    indices: number;
+    memoryUsed: number;
+    savedDraws: number;
+}
+
+function createBatcher2DStats (): IBatcher2DStats {
+    return {
+        batches: 0,
+        quads: 0,
+        vertices: 0,
+        indices: 0,
+        memoryUsed: 0,
+        savedDraws: 0,
+    };
+}
+
+/**
  * @engineInternal
  */
 export function _setSorting2DCount (v: number): void {
@@ -100,6 +124,14 @@ export class Batcher2D implements IBatcher {
 
     get batches (): CachedArray<DrawBatch2D> {
         return this._batches;
+    }
+
+    /**
+     * @en Per-frame 2D renderer statistics.
+     * @zh 每帧 2D 渲染统计。
+     */
+    get stats (): Readonly<IBatcher2DStats> {
+        return this._stats;
     }
 
     set currStaticRoot (value: UIStaticBatch | null) {
@@ -155,6 +187,8 @@ export class Batcher2D implements IBatcher {
     private _maskClearModel: Model | null = null;
     private _maskClearMtl: Material | null = null;
     private _maskModelMesh: RenderingSubMesh | null = null;
+
+    private _stats: IBatcher2DStats = createBatcher2DStats();
 
     private _recordedRendererInfoQueue: RecordedRendererInfo[] = [];
 
@@ -275,6 +309,8 @@ export class Batcher2D implements IBatcher {
             return;
         }
 
+        this._resetStats();
+
         const screens = this._screens;
         let offset = 0;
         for (let i = 0; i < screens.length; ++i) {
@@ -317,6 +353,8 @@ export class Batcher2D implements IBatcher {
         if (USE_SORTING_2D && sorting2DCount > 0) {
             recordedRendererInfoPool.reset();
         }
+
+        this._stats.savedDraws = Math.max(this._stats.quads - this._stats.batches, 0);
     }
 
     public uploadBuffers (): void {
@@ -636,6 +674,11 @@ export class Batcher2D implements IBatcher {
             curDrawBatch.model!.visFlags = curDrawBatch.visFlags;
             curDrawBatch.descriptorSet = subModel.descriptorSet;
             this._batches.push(curDrawBatch);
+            this._stats.batches++;
+            const ia = subModel.inputAssembler;
+            if (ia) {
+                this._accumulateGeometryStats(ia.vertexCount, ia.indexCount, false);
+            }
         }
     }
 
@@ -665,6 +708,7 @@ export class Batcher2D implements IBatcher {
      */
     public commitStaticBatch (comp: UIStaticBatch): void {
         this._batches.concat(comp.drawBatchList);
+        this._stats.batches += comp.drawBatchList.length;
         this.finishMergeBatches();
     }
 
@@ -740,6 +784,7 @@ export class Batcher2D implements IBatcher {
         curDrawBatch.fillPasses(mat, depthStencil, dssHash, null);
 
         this._batches.push(curDrawBatch);
+        this._stats.batches++;
     }
 
     private mergeBatchesForMiddleware (renderComp: UIRenderer): void {
@@ -767,6 +812,7 @@ export class Batcher2D implements IBatcher {
         curDrawBatch.samplerHash = this._currSamplerHash;
         curDrawBatch.fillPasses(this._currMaterial || null, depthStencil, dssHash, null);
         this._batches.push(curDrawBatch);
+        this._stats.batches++;
 
         this._currIsMiddleware = false;
         this._middlewareBuffer = null;
@@ -842,6 +888,10 @@ export class Batcher2D implements IBatcher {
         // Render assembler update logic
         if (render && render.enabledInHierarchy) {
             render.fillBuffers(this);// for rendering
+            const submittedData = render.renderData;
+            if (submittedData) {
+                this._accumulateRenderDataStats(submittedData);
+            }
         }
 
         // Update cascaded opacity to vertex buffer
@@ -1069,8 +1119,32 @@ export class Batcher2D implements IBatcher {
             curDrawBatch.model.visFlags = curDrawBatch.visFlags;
             curDrawBatch.descriptorSet = subModel.descriptorSet;
             this._batches.push(curDrawBatch);
+            this._stats.batches++;
         }
         stencilManager.enableMask();
+    }
+
+    private _resetStats (): void {
+        this._stats.batches = 0;
+        this._stats.quads = 0;
+        this._stats.vertices = 0;
+        this._stats.indices = 0;
+        this._stats.memoryUsed = 0;
+        this._stats.savedDraws = 0;
+    }
+
+    private _accumulateRenderDataStats (renderData: BaseRenderData): void {
+        this._accumulateGeometryStats(renderData.vertexCount, renderData.indexCount, !renderData._isMeshBuffer, renderData.stride);
+    }
+
+    private _accumulateGeometryStats (vertexCount: number, indexCount: number, countAsQuads: boolean, vertexStride = 0): void {
+        this._stats.vertices += vertexCount;
+        this._stats.indices += indexCount;
+        const stride = vertexStride > 0 ? vertexStride : 0;
+        this._stats.memoryUsed += vertexCount * stride + indexCount * Uint16Array.BYTES_PER_ELEMENT;
+        if (countAsQuads) {
+            this._stats.quads += indexCount / 6;
+        }
     }
 
     //sync mesh buffer to naive

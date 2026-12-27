@@ -284,6 +284,8 @@ export class WebGLDevice extends Device {
         this._numDrawCalls = queue.numDrawCalls;
         this._numInstances = queue.numInstances;
         this._numTris = queue.numTris;
+        this._numVerts = queue.numVerts;
+        this._numIndices = queue.numIndices;
         queue.clear();
     }
 

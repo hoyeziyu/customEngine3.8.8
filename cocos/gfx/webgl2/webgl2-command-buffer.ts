@@ -81,6 +81,8 @@ export class WebGL2CommandBuffer extends CommandBuffer {
         this._numDrawCalls = 0;
         this._numInstances = 0;
         this._numTris = 0;
+        this._numVerts = 0;
+        this._numIndices = 0;
     }
 
     public end (): void {

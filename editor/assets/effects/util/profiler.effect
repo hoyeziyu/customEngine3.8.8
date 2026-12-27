@@ -23,7 +23,7 @@ CCProgram profiler-vs %{
   #include <builtin/uniforms/cc-global>
 
   #pragma define COLS 8 // multiple of 4
-  #pragma define ROWS 11
+  #pragma define ROWS 15
   #pragma define VECTOR_COUNT COLS * ROWS / 4
 
   in vec3 a_position;
