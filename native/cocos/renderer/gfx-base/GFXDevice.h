@@ -70,6 +70,8 @@ public:
     virtual uint32_t getNumDrawCalls() const { return _numDrawCalls; }
     virtual uint32_t getNumInstances() const { return _numInstances; }
     virtual uint32_t getNumTris() const { return _numTriangles; }
+    virtual uint32_t getNumVerts() const { return _numVerts; }
+    virtual uint32_t getNumIndices() const { return _numIndices; }
 
     inline CommandBuffer *createCommandBuffer(const CommandBufferInfo &info);
     inline Queue *createQueue(const QueueInfo &info);
@@ -187,6 +189,8 @@ protected:
     uint32_t _numDrawCalls{0U};
     uint32_t _numInstances{0U};
     uint32_t _numTriangles{0U};
+    uint32_t _numVerts{0U};
+    uint32_t _numIndices{0U};
     MemoryStatus _memoryStatus;
 
     ccstd::unordered_map<SamplerInfo, Sampler *, Hasher<SamplerInfo>> _samplers;

@@ -72,6 +72,8 @@ void CCVKQueue::submit(CommandBuffer *const *cmdBuffs, uint32_t count) {
             _numDrawCalls += cmdBuff->_numDrawCalls;
             _numInstances += cmdBuff->_numInstances;
             _numTriangles += cmdBuff->_numTriangles;
+            _numVerts += cmdBuff->_numVerts;
+            _numIndices += cmdBuff->_numIndices;
         }
     }
 

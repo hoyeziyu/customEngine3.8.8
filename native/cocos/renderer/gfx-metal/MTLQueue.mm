@@ -69,6 +69,8 @@ void CCMTLQueue::submit(CommandBuffer *const *cmdBuffs, uint32_t count) {
         _gpuQueueObj->numDrawCalls += cmdBuffer->getNumDrawCalls();
         _gpuQueueObj->numInstances += cmdBuffer->getNumInstances();
         _gpuQueueObj->numTriangles += cmdBuffer->getNumTris();
+        _gpuQueueObj->numVerts += cmdBuffer->getNumVerts();
+        _gpuQueueObj->numIndices += cmdBuffer->getNumIndices();
         id<MTLCommandBuffer> mtlCmdBuffer = cmdBuffer->gpuCommandBufferObj()->mtlCommandBuffer;
         [mtlCmdBuffer commit];
         cmdBuffer->afterCommit();

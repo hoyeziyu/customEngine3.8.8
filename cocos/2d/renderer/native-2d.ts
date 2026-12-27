@@ -112,6 +112,12 @@ export declare class NativeBatcher2d {
     reset();
     syncRootNodesToNative(nodes: Node[]);
     releaseDescriptorSetCache(texture: Texture, sampler: Sampler);
+    getStatsBatches(): number;
+    getStatsQuads(): number;
+    getStatsVertices(): number;
+    getStatsIndices(): number;
+    getStatsMemoryUsed(): number;
+    getStatsSavedDraws(): number;
 }
 
 export declare class NativeUIModelProxy {

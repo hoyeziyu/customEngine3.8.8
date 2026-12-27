@@ -321,6 +321,8 @@ struct CCMTLGPUQueueObject {
     uint32_t numDrawCalls = 0;
     uint32_t numInstances = 0;
     uint32_t numTriangles = 0;
+    uint32_t numVerts = 0;
+    uint32_t numIndices = 0;
 };
 
 struct CCMTLGPUCommandBufferObject {

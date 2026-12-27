@@ -678,9 +678,13 @@ void CCVKDevice::present() {
     _numDrawCalls = queue->_numDrawCalls;
     _numInstances = queue->_numInstances;
     _numTriangles = queue->_numTriangles;
+    _numVerts = queue->_numVerts;
+    _numIndices = queue->_numIndices;
     queue->_numDrawCalls = 0;
     queue->_numInstances = 0;
     queue->_numTriangles = 0;
+    queue->_numVerts = 0;
+    queue->_numIndices = 0;
 
     if (!_gpuTransportHub->empty(false)) _gpuTransportHub->packageForFlight(false);
     if (!_gpuTransportHub->empty(true)) _gpuTransportHub->packageForFlight(true);

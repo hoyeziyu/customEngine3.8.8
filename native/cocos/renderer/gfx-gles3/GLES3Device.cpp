@@ -309,6 +309,8 @@ void GLES3Device::present() {
     _numDrawCalls = queue->_numDrawCalls;
     _numInstances = queue->_numInstances;
     _numTriangles = queue->_numTriangles;
+    _numVerts = queue->_numVerts;
+    _numIndices = queue->_numIndices;
 
     bool isGFXDeviceNeedsPresent = _xr ? _xr->isGFXDeviceNeedsPresent(_api) : true;
     for (auto *swapchain : _swapchains) {
@@ -320,6 +322,8 @@ void GLES3Device::present() {
     queue->_numDrawCalls = 0;
     queue->_numInstances = 0;
     queue->_numTriangles = 0;
+    queue->_numVerts = 0;
+    queue->_numIndices = 0;
 }
 
 void GLES3Device::bindContext(bool bound) {

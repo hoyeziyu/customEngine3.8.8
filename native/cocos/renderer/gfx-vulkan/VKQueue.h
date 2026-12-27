@@ -53,6 +53,8 @@ protected:
     uint32_t _numDrawCalls = 0;
     uint32_t _numInstances = 0;
     uint32_t _numTriangles = 0;
+    uint32_t _numVerts = 0;
+    uint32_t _numIndices = 0;
 };
 
 } // namespace gfx

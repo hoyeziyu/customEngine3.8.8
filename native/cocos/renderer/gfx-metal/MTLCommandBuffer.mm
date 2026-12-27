@@ -129,9 +129,7 @@ void CCMTLCommandBuffer::begin(RenderPass *renderPass, uint32_t subpass, Framebu
         return;
     }
 
-    _numTriangles = 0;
-    _numDrawCalls = 0;
-    _numInstances = 0;
+    resetGeometryStats();
 
     _GPUDescriptorSets.assign(_GPUDescriptorSets.size(), nullptr);
     for (auto &dynamicOffset : _dynamicOffsets) {
@@ -592,6 +590,7 @@ void CCMTLCommandBuffer::draw(const DrawInfo &info) {
     if (indirectBuffer) {
         if (_indirectDrawSuppotred) {
             ++_numDrawCalls;
+            accumulateGeometryStats(info);
             if (indirectBuffer->isDrawIndirectByIndex()) {
                 [mtlEncoder drawIndexedPrimitives:_mtlPrimitiveType
                                         indexType:indexBuffer->getIndexType()
@@ -613,6 +612,7 @@ void CCMTLCommandBuffer::draw(const DrawInfo &info) {
 
             for (uint32_t i = 0; i < drawInfoCount; ++i) {
                 const auto &drawInfo = drawInfos[i];
+                accumulateGeometryStats(drawInfo);
                 offset += drawInfo.firstIndex * stride;
                 if (indirectBuffer->isDrawIndirectByIndex()) {
                     if (drawInfo.indexCount > 0) {
@@ -681,6 +681,7 @@ void CCMTLCommandBuffer::draw(const DrawInfo &info) {
 
         _numInstances += info.instanceCount;
         _numDrawCalls++;
+        accumulateGeometryStats(info);
         if (_gpuCommandBufferObj->pipelineState) {
             uint32_t indexCount = info.indexCount ? info.indexCount : info.vertexCount;
             switch (_mtlPrimitiveType) {
@@ -848,9 +849,7 @@ void CCMTLCommandBuffer::copyBuffersToTexture(const uint8_t *const *buffers, Tex
 void CCMTLCommandBuffer::execute(CommandBuffer *const *commandBuffs, uint32_t count) {
     for (uint32_t i = 0; i < count; ++i) {
         const auto *commandBuffer = static_cast<const CCMTLCommandBuffer *>(commandBuffs[i]);
-        _numDrawCalls += commandBuffer->_numDrawCalls;
-        _numInstances += commandBuffer->_numInstances;
-        _numTriangles += commandBuffer->_numTriangles;
+        accumulateCommandBufferStats(commandBuffer);
     }
 }
 

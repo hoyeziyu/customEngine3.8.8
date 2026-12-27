@@ -468,6 +468,8 @@ void CCWGPUDevice::present() {
     _numDrawCalls = queue->getNumDrawCalls();
     _numInstances = queue->getNumInstances();
     _numTriangles = queue->getNumTris();
+    _numVerts = queue->getNumVerts();
+    _numIndices = queue->getNumIndices();
     queue->resetStatus();
 
     CCWGPUDescriptorSet::clearCache();

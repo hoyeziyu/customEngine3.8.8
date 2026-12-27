@@ -44,8 +44,10 @@ public:
     inline uint32_t getNumDrawCalls() const { return _numDrawCalls; }
     inline uint32_t getNumInstances() const { return _numInstances; }
     inline uint32_t getNumTris() const { return _numTriangles; }
+    inline uint32_t getNumVerts() const { return _numVerts; }
+    inline uint32_t getNumIndices() const { return _numIndices; }
 
-    inline void resetStatus() { _numDrawCalls = _numInstances = _numTriangles = 0; }
+    inline void resetStatus() { _numDrawCalls = _numInstances = _numTriangles = _numVerts = _numIndices = 0; }
 
 protected:
     void doInit(const QueueInfo &info) override;
@@ -56,6 +58,8 @@ protected:
     uint32_t _numDrawCalls = 0;
     uint32_t _numInstances = 0;
     uint32_t _numTriangles = 0;
+    uint32_t _numVerts = 0;
+    uint32_t _numIndices = 0;
 };
 
 } // namespace gfx

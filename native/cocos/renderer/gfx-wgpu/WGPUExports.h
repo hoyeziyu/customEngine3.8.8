@@ -186,7 +186,9 @@ EMSCRIPTEN_BINDINGS(WEBGPU_DEVICE_WASM_EXPORT) {
         .property("vendor", &Device::getVendor)
         .property("numDrawCalls", &Device::getNumDrawCalls)
         .property("numInstances", &Device::getNumInstances)
-        .property("numTris", &Device::getNumTris);
+        .property("numTris", &Device::getNumTris)
+        .property("numVerts", &Device::getNumVerts)
+        .property("numIndices", &Device::getNumIndices);
     class_<CCWGPUDevice, base<Device>>("CCWGPUDevice")
         // .class_function("getInstance", &CCWGPUDevice::getInstance, allow_raw_pointer<arg<0>>())
         .constructor<>()
@@ -381,6 +383,8 @@ EMSCRIPTEN_BINDINGS(WEBGPU_DEVICE_WASM_EXPORT) {
         .property("numDrawCalls", &CommandBuffer::getNumDrawCalls)
         .property("numInstances", &CommandBuffer::getNumInstances)
         .property("numTris", &CommandBuffer::getNumTris)
+        .property("numVerts", &CommandBuffer::getNumVerts)
+        .property("numIndices", &CommandBuffer::getNumIndices)
         .property("objectID", select_overload<uint32_t(void) const>(&CommandBuffer::getObjectID));
     class_<CCWGPUCommandBuffer, base<CommandBuffer>>("CCWGPUCommandBuffer")
         .constructor<>()

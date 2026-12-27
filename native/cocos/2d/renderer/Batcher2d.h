@@ -80,6 +80,13 @@ public:
     void generateBatchForMiddleware(RenderEntity* entity, RenderDrawInfo* drawInfo);
     void resetRenderStates();
 
+    inline uint32_t getStatsBatches() const { return _statsBatches; }
+    inline uint32_t getStatsQuads() const { return _statsQuads; }
+    inline uint32_t getStatsVertices() const { return _statsVertices; }
+    inline uint32_t getStatsIndices() const { return _statsIndices; }
+    inline uint32_t getStatsMemoryUsed() const { return _statsMemoryUsed; }
+    inline uint32_t getStatsSavedDraws() const { return _statsSavedDraws; }
+
 private:
     bool _isInit = false;
 
@@ -92,6 +99,9 @@ private:
     void handleUIRenderer(RenderEntity *entity);
     int32_t recordUIRenderer(RenderEntity *entity);
     void flushRecordedUIRenderers();
+    void resetStats();
+    void accumulateDrawInfoStats(RenderDrawInfo *drawInfo);
+    void accumulateGeometryStats(uint32_t vertexCount, uint32_t indexCount, bool countAsQuads, uint32_t vertexStride);
 
     StencilManager* _stencilManager{nullptr};
 
@@ -153,6 +163,13 @@ private:
         gfx::Attribute{gfx::ATTR_NAME_POSITION, gfx::Format::RGB32F},
     };
     gfx::PrimitiveMode _primitiveMode{gfx::PrimitiveMode::TRIANGLE_LIST};
+
+    uint32_t _statsBatches{0};
+    uint32_t _statsQuads{0};
+    uint32_t _statsVertices{0};
+    uint32_t _statsIndices{0};
+    uint32_t _statsMemoryUsed{0};
+    uint32_t _statsSavedDraws{0};
 
     CC_DISALLOW_COPY_MOVE_ASSIGN(Batcher2d);
 };

@@ -131,6 +131,22 @@ export class Batcher2D implements IBatcher {
      * @zh 每帧 2D 渲染统计。
      */
     get stats (): Readonly<IBatcher2DStats> {
+        if (JSB && this._nativeObj) {
+            const nativeObj = this._nativeObj as NativeBatcher2d & {
+                statsBatches?: number;
+                statsQuads?: number;
+                statsVertices?: number;
+                statsIndices?: number;
+                statsMemoryUsed?: number;
+                statsSavedDraws?: number;
+            };
+            this._stats.batches = nativeObj.getStatsBatches ? nativeObj.getStatsBatches() : (nativeObj.statsBatches ?? 0);
+            this._stats.quads = nativeObj.getStatsQuads ? nativeObj.getStatsQuads() : (nativeObj.statsQuads ?? 0);
+            this._stats.vertices = nativeObj.getStatsVertices ? nativeObj.getStatsVertices() : (nativeObj.statsVertices ?? 0);
+            this._stats.indices = nativeObj.getStatsIndices ? nativeObj.getStatsIndices() : (nativeObj.statsIndices ?? 0);
+            this._stats.memoryUsed = nativeObj.getStatsMemoryUsed ? nativeObj.getStatsMemoryUsed() : (nativeObj.statsMemoryUsed ?? 0);
+            this._stats.savedDraws = nativeObj.getStatsSavedDraws ? nativeObj.getStatsSavedDraws() : (nativeObj.statsSavedDraws ?? 0);
+        }
         return this._stats;
     }
 

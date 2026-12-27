@@ -368,6 +368,8 @@ CC_FORCE_INLINE void Batcher2d::handleComponentDraw(RenderEntity* entity, Render
         fillIndexBuffers(drawInfo);
     }
 
+    accumulateDrawInfoStats(drawInfo);
+
     if (isMask) {
         _stencilManager->enableMask();
     }
@@ -411,6 +413,11 @@ CC_FORCE_INLINE void Batcher2d::handleModelDraw(RenderEntity* entity, RenderDraw
 
         curdrawBatch->fillPass(renderMat, depthStencil, dssHash, &(submodel->getPatches()));
         _batches.push_back(curdrawBatch);
+        ++_statsBatches;
+        auto *ia = submodel->getInputAssembler();
+        if (ia != nullptr) {
+            accumulateGeometryStats(ia->getVertexCount(), ia->getIndexCount(), false, 0);
+        }
     }
 
     if (isMask) {
@@ -440,6 +447,8 @@ CC_FORCE_INLINE void Batcher2d::handleMiddlewareDraw(RenderEntity* entity, Rende
         _currDrawInfo = drawInfo;
         _currHash = 0;
     }
+
+    accumulateDrawInfoStats(drawInfo);
 }
 
 CC_FORCE_INLINE void Batcher2d::handleSubNode(RenderEntity* entity, RenderDrawInfo* drawInfo) { // NOLINT
@@ -531,6 +540,7 @@ void Batcher2d::generateBatch(RenderEntity* entity, RenderDrawInfo* drawInfo) {
             curdrawBatch->setDescriptorSet(getDescriptorSet(_currTexture, _currSampler, pass->getLocalSetLayout()));
         }
         _batches.push_back(curdrawBatch);
+        ++_statsBatches;
     }
 }
 
@@ -570,6 +580,7 @@ void Batcher2d::generateBatchForMiddleware(RenderEntity* entity, RenderDrawInfo*
         curdrawBatch->setDescriptorSet(getDescriptorSet(texture, sampler, pass->getLocalSetLayout()));
     }
     _batches.push_back(curdrawBatch);
+    ++_statsBatches;
 
     // make sure next generateBatch return.
     resetRenderStates();
@@ -642,7 +653,9 @@ bool Batcher2d::initialize() {
 }
 
 void Batcher2d::update() {
+    resetStats();
     fillBuffersAndMergeBatches();
+    _statsSavedDraws = _statsQuads > _statsBatches ? _statsQuads - _statsBatches : 0;
     resetRenderStates();
 }
 
@@ -729,9 +742,35 @@ void Batcher2d::insertMaskBatch(RenderEntity* entity) {
 
         curdrawBatch->fillPass(_maskClearMtl, depthStencil, dssHash, &(submodel->getPatches()));
         _batches.push_back(curdrawBatch);
+        ++_statsBatches;
     }
 
     _stencilManager->enterLevel(entity);
+}
+
+void Batcher2d::resetStats() {
+    _statsBatches = 0;
+    _statsQuads = 0;
+    _statsVertices = 0;
+    _statsIndices = 0;
+    _statsMemoryUsed = 0;
+    _statsSavedDraws = 0;
+}
+
+void Batcher2d::accumulateDrawInfoStats(RenderDrawInfo *drawInfo) {
+    if (drawInfo == nullptr) {
+        return;
+    }
+    accumulateGeometryStats(drawInfo->getVbCount(), drawInfo->getIbCount(), !drawInfo->getIsMeshBuffer(), drawInfo->getStride());
+}
+
+void Batcher2d::accumulateGeometryStats(uint32_t vertexCount, uint32_t indexCount, bool countAsQuads, uint32_t vertexStride) {
+    _statsVertices += vertexCount;
+    _statsIndices += indexCount;
+    _statsMemoryUsed += vertexCount * vertexStride + indexCount * sizeof(uint16_t);
+    if (countAsQuads) {
+        _statsQuads += indexCount / 6;
+    }
 }
 
 void Batcher2d::createClearModel() {

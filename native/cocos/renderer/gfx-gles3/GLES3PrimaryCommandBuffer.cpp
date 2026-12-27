@@ -50,9 +50,7 @@ void GLES3PrimaryCommandBuffer::begin(RenderPass * /*renderPass*/, uint32_t /*su
     _curGPUInputAssember = nullptr;
     _curGPUDescriptorSets.assign(_curGPUDescriptorSets.size(), nullptr);
 
-    _numDrawCalls = 0;
-    _numInstances = 0;
-    _numTriangles = 0;
+    resetGeometryStats();
 }
 
 void GLES3PrimaryCommandBuffer::end() {
@@ -102,6 +100,7 @@ void GLES3PrimaryCommandBuffer::draw(const DrawInfo &info) {
 
     ++_numDrawCalls;
     _numInstances += info.instanceCount;
+    accumulateGeometryStats(info);
     if (_curGPUPipelineState) {
         uint32_t indexCount = info.indexCount ? info.indexCount : info.vertexCount;
         switch (_curGPUPipelineState->glPrimitive) {
@@ -225,9 +224,7 @@ void GLES3PrimaryCommandBuffer::execute(CommandBuffer *const *cmdBuffs, uint32_t
             cmdBuff->_cmdAllocator->reset();
         }
 
-        _numDrawCalls += cmdBuff->_numDrawCalls;
-        _numInstances += cmdBuff->_numInstances;
-        _numTriangles += cmdBuff->_numTriangles;
+        accumulateCommandBufferStats(cmdBuff);
     }
 }
 

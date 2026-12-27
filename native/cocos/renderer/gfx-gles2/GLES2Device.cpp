@@ -279,6 +279,8 @@ void GLES2Device::present() {
     _numDrawCalls = queue->_numDrawCalls;
     _numInstances = queue->_numInstances;
     _numTriangles = queue->_numTriangles;
+    _numVerts = queue->_numVerts;
+    _numIndices = queue->_numIndices;
 
     for (auto *swapchain : _swapchains) {
         _gpuContext->present(swapchain);
@@ -288,6 +290,8 @@ void GLES2Device::present() {
     queue->_numDrawCalls = 0;
     queue->_numInstances = 0;
     queue->_numTriangles = 0;
+    queue->_numVerts = 0;
+    queue->_numIndices = 0;
 }
 
 void GLES2Device::bindContext(bool bound) {

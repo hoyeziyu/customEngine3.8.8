@@ -30,6 +30,7 @@
 #include "base/RefCounted.h"
 #include "base/Utils.h"
 #include "base/std/container/vector.h"
+#include <algorithm>
 
 namespace cc {
 namespace gfx {
@@ -115,10 +116,43 @@ public:
     virtual uint32_t getNumDrawCalls() const { return _numDrawCalls; }
     virtual uint32_t getNumInstances() const { return _numInstances; }
     virtual uint32_t getNumTris() const { return _numTriangles; }
+    virtual uint32_t getNumVerts() const { return _numVerts; }
+    virtual uint32_t getNumIndices() const { return _numIndices; }
 
 protected:
     virtual void doInit(const CommandBufferInfo &info) = 0;
     virtual void doDestroy() = 0;
+
+    // Indexed draws use indexCount; non-indexed draws fall back to vertexCount.
+    // Vertex count is recorded for non-indexed draws, and for indexed draws only when vertexCount > 0.
+    void accumulateGeometryStats(const DrawInfo &info) {
+        const uint32_t instanceFactor = std::max(info.instanceCount, 1U);
+        if (info.indexCount > 0) {
+            _numIndices += info.indexCount * instanceFactor;
+            if (info.vertexCount > 0) {
+                _numVerts += info.vertexCount * instanceFactor;
+            }
+        } else {
+            _numVerts += info.vertexCount * instanceFactor;
+            _numIndices += info.vertexCount * instanceFactor;
+        }
+    }
+
+    void resetGeometryStats() {
+        _numDrawCalls = 0;
+        _numInstances = 0;
+        _numTriangles = 0;
+        _numVerts = 0;
+        _numIndices = 0;
+    }
+
+    void accumulateCommandBufferStats(const CommandBuffer *cmdBuff) {
+        _numDrawCalls += cmdBuff->_numDrawCalls;
+        _numInstances += cmdBuff->_numInstances;
+        _numTriangles += cmdBuff->_numTriangles;
+        _numVerts += cmdBuff->_numVerts;
+        _numIndices += cmdBuff->_numIndices;
+    }
 
     Queue *_queue = nullptr;
     CommandBufferType _type = CommandBufferType::PRIMARY;
@@ -126,6 +160,8 @@ protected:
     uint32_t _numDrawCalls = 0;
     uint32_t _numInstances = 0;
     uint32_t _numTriangles = 0;
+    uint32_t _numVerts = 0;
+    uint32_t _numIndices = 0;
 };
 
 //////////////////////////////////////////////////////////////////////////

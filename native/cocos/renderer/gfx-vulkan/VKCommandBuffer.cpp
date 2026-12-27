@@ -94,9 +94,7 @@ void CCVKCommandBuffer::begin(RenderPass *renderPass, uint32_t subpass, Framebuf
     _curDynamicOffsetsArray.assign(_curDynamicOffsetsArray.size(), {});
     _firstDirtyDescriptorSet = UINT_MAX;
 
-    _numDrawCalls = 0;
-    _numInstances = 0;
-    _numTriangles = 0;
+    resetGeometryStats();
 
     VkCommandBufferBeginInfo beginInfo{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
     beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
@@ -516,6 +514,7 @@ void CCVKCommandBuffer::draw(const DrawInfo &info) {
 
         ++_numDrawCalls;
         _numInstances += info.instanceCount;
+        accumulateGeometryStats(info);
         if (_curGPUPipelineState) {
             uint32_t indexCount = hasIndexBuffer ? info.indexCount : info.vertexCount;
             switch (_curGPUPipelineState->primitive) {
@@ -546,9 +545,7 @@ void CCVKCommandBuffer::execute(CommandBuffer *const *cmdBuffs, uint32_t count) 
             _vkCommandBuffers[validCount++] = cmdBuff->_pendingQueue.front();
             cmdBuff->_pendingQueue.pop();
 
-            _numDrawCalls += cmdBuff->_numDrawCalls;
-            _numInstances += cmdBuff->_numInstances;
-            _numTriangles += cmdBuff->_numTriangles;
+            accumulateCommandBufferStats(cmdBuff);
         }
     }
     if (validCount) {

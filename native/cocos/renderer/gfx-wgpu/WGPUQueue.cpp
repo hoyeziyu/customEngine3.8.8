@@ -91,6 +91,8 @@ void CCWGPUQueue::submit(CommandBuffer *const *cmdBuffs, uint32_t count) {
         _numDrawCalls += cmdBuff->getNumDrawCalls();
         _numInstances += cmdBuff->getNumInstances();
         _numTriangles += cmdBuff->getNumTris();
+        _numVerts += cmdBuff->getNumVerts();
+        _numIndices += cmdBuff->getNumIndices();
 
         const_cast<CCWGPUCommandBuffer*>(cmdBuff)->reset();
     }

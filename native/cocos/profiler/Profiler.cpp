@@ -213,6 +213,8 @@ void Profiler::doFrameUpdate() {
     CC_PROFILE_RENDER_UPDATE(DrawCalls, device->getNumDrawCalls());
     CC_PROFILE_RENDER_UPDATE(Instances, device->getNumInstances());
     CC_PROFILE_RENDER_UPDATE(Triangles, device->getNumTris());
+    CC_PROFILE_RENDER_UPDATE(Vertices, device->getNumVerts());
+    CC_PROFILE_RENDER_UPDATE(Indices, device->getNumIndices());
 
 #if USE_MEMORY_LEAK_DETECTOR
     CC_PROFILE_MEMORY_UPDATE(HeapMemory, GMemoryHook.getTotalSize());

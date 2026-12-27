@@ -80,9 +80,7 @@ void CCWGPUCommandBuffer::doDestroy() {
 void CCWGPUCommandBuffer::begin(RenderPass * /*renderPass*/, uint32_t /*subpass*/, Framebuffer * /*frameBuffer*/) {
     reset();
 
-    _numTriangles = 0;
-    _numDrawCalls = 0;
-    _numInstances = 0;
+    resetGeometryStats();
 
     _gpuCommandBufferObj->wgpuCommandEncoder = wgpuDeviceCreateCommandEncoder(CCWGPUDevice::getInstance()->gpuDeviceObject()->wgpuDevice, nullptr);
 
@@ -583,6 +581,7 @@ void CCWGPUCommandBuffer::draw(const DrawInfo &info) {
 
         ++_numDrawCalls;
         _numInstances += info.instanceCount;
+        accumulateGeometryStats(info);
         if (_gpuCommandBufferObj->stateCache.pipelineState) {
             uint32_t indexCount = drawIndexed ? info.indexCount : info.vertexCount;
             switch (_gpuCommandBufferObj->stateCache.pipelineState->getPrimitive()) {

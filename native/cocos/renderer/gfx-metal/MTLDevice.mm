@@ -212,6 +212,8 @@ void CCMTLDevice::acquire(Swapchain *const *swapchains, uint32_t count) {
     queue->gpuQueueObj()->numDrawCalls = 0;
     queue->gpuQueueObj()->numInstances = 0;
     queue->gpuQueueObj()->numTriangles = 0;
+    queue->gpuQueueObj()->numVerts = 0;
+    queue->gpuQueueObj()->numIndices = 0;
 }
 
 void CCMTLDevice::present() {
@@ -220,6 +222,8 @@ void CCMTLDevice::present() {
     _numDrawCalls = queue->gpuQueueObj()->numDrawCalls;
     _numInstances = queue->gpuQueueObj()->numInstances;
     _numTriangles = queue->gpuQueueObj()->numTriangles;
+    _numVerts = queue->gpuQueueObj()->numVerts;
+    _numIndices = queue->gpuQueueObj()->numIndices;
 
     //hold this pointer before update _currentFrameIndex
     auto tempIndex = _currentFrameIndex;
