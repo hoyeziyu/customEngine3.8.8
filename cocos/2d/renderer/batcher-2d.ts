@@ -153,6 +153,7 @@ export class Batcher2D implements IBatcher {
     private declare _batches: CachedArray<DrawBatch2D>;
     private _currBID = -1;
     private _indexStart = 0;
+    private _pendingVertexCount = 0;
 
     private _emptyMaterial = new Material();
     private _currRenderData: BaseRenderData | null = null;
@@ -401,6 +402,7 @@ export class Batcher2D implements IBatcher {
 
             this._currBID = -1;
             this._indexStart = 0;
+            this._pendingVertexCount = 0;
             this._currHash = 0;
             this._currLayer = 0;
             this._currRenderData = null;
@@ -520,6 +522,9 @@ export class Batcher2D implements IBatcher {
         }
 
         if (assembler.fillBuffers) assembler.fillBuffers(comp, this);
+        if (renderData && !renderData._isMeshBuffer) {
+            this._pendingVertexCount += renderData.vertexCount;
+        }
     }
 
     /**
@@ -745,13 +750,18 @@ export class Batcher2D implements IBatcher {
                 return;
             }
             const indexCount = buf.indexOffset - this._indexStart;
-            if (indexCount <= 0) return;
+            if (indexCount <= 0) {
+                this._pendingVertexCount = 0;
+                return;
+            }
             assertIsTrue(this._indexStart < buf.indexOffset);
             buf.setDirty();
             // Request ia
             ia = buf.requireFreeIA(this.device);
             ia.firstIndex = this._indexStart;
             ia.indexCount = indexCount;
+            ia.vertexCount = this._pendingVertexCount;
+            this._pendingVertexCount = 0;
             // Update index tracker and bid
             this._indexStart = buf.indexOffset;
         }

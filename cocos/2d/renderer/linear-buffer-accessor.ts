@@ -112,6 +112,7 @@ export class LinearBufferAccessor extends BufferAccessor {
         const ia = buf.requireFreeIA(this._device);
         ia.firstIndex = this.indexStart;
         ia.indexCount = vCount;
+        ia.vertexCount = buf.vertexOffset - this.vertexStart;
 
         // Reset mesh buffer data cursor
         this.vertexStart = buf.vertexOffset;

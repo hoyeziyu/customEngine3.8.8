@@ -598,10 +598,16 @@ export class Profiler extends System {
         (profilerStats.bufferMemory.counter as PerfCounter).value = device.memoryStatus.bufferSize / (1024 * 1024);
         (profilerStats.textureMemory.counter as PerfCounter).value = device.memoryStatus.textureSize / (1024 * 1024);
         (profilerStats.tricount.counter as PerfCounter).value = device.numTris;
-        (profilerStats.vertcount.counter as PerfCounter).value = device.numVerts;
         (profilerStats.indexcount.counter as PerfCounter).value = device.numIndices;
-        (profilerStats.saveddraw.counter as PerfCounter).value = Math.max(device.numInstances - device.numDrawCalls, 0);
         const batcher2D = director.root ? director.root.batcher2D : null;
+        const uiVerts = batcher2D ? batcher2D.stats.vertices : 0;
+        // Indexed UI draws used to leave IA.vertexCount at 0, so fall back when GFX missed those vertices.
+        (profilerStats.vertcount.counter as PerfCounter).value = uiVerts > device.numVerts
+            ? device.numVerts + uiVerts
+            : device.numVerts;
+        const savedByInstancing = Math.max(device.numInstances - device.numDrawCalls, 0);
+        const savedByBatching = batcher2D ? batcher2D.stats.savedDraws : 0;
+        (profilerStats.saveddraw.counter as PerfCounter).value = savedByInstancing + savedByBatching;
         (profilerStats.quadcount.counter as PerfCounter).value = batcher2D ? batcher2D.stats.quads : 0;
 
         let i = 0;

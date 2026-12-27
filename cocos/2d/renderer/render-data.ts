@@ -681,6 +681,7 @@ export class MeshRenderData extends BaseRenderData {
         const ia = this._iaPool!.add();
         ia.firstIndex = this.indexStart;
         ia.indexCount = this.indexRange;
+        ia.vertexCount = this.vertexRange;
         return ia;
     }
 

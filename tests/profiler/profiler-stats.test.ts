@@ -81,6 +81,11 @@ describe('Profiler renderer stats', () => {
         ]);
         expect(rows).toBe(keys.length);
         expect(cols * rows / 4).toBe(30);
+
+        const profilerSource = fs.readFileSync(profilerSourcePath, 'utf8');
+        expect(profilerSource).toContain('uiVerts > device.numVerts');
+        expect(profilerSource).toContain('savedByBatching');
+        expect(profilerSource).toContain('batcher2D.stats.savedDraws');
     });
 
     test('profiler.stats is null while HUD is hidden, runtime APIs stay readable', () => {

@@ -81,6 +81,19 @@ describe('Batcher2D stats', () => {
         expect(stats.savedDraws).toBe(Math.max(stats.quads - stats.batches, 0));
     });
 
+    test('sprite batch input assembler records submitted vertex count', () => {
+        createSpriteScene(1);
+        const batcher = director.root!.batcher2D;
+        batcher.update();
+
+        expect(batcher.batches.length).toBeGreaterThanOrEqual(1);
+        const spriteBatch = batcher.batches.array.find((batch, index) => index < batcher.batches.length && batch.inputAssembler && batch.inputAssembler.indexCount === 6);
+        expect(spriteBatch).toBeTruthy();
+        expect(spriteBatch!.inputAssembler!.vertexCount).toBe(4);
+        expect(spriteBatch!.inputAssembler!.indexCount).toBe(6);
+        batcher.reset();
+    });
+
     test('same-texture sprites batch and increase saved draws', () => {
         createSpriteScene(1);
         game.step();
