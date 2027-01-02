@@ -50,6 +50,7 @@ public:
     void setInputAssembler(gfx::InputAssembler *ia);
     inline void setFirstIndex(uint32_t index) { _drawInfo.firstIndex = index; }
     inline void setIndexCount(uint32_t count) { _drawInfo.indexCount = count; }
+    inline void setVertexCount(uint32_t count) { _drawInfo.vertexCount = count; }
 
     inline void setDescriptorSet(gfx::DescriptorSet *descriptorSet) { _descriptorSet = descriptorSet; }
     inline void setVisFlags(uint32_t flags) { _visFlags = flags; }

@@ -366,6 +366,7 @@ CC_FORCE_INLINE void Batcher2d::handleComponentDraw(RenderEntity* entity, Render
         }
 
         fillIndexBuffers(drawInfo);
+        _pendingVertexCount += drawInfo->getVbCount();
     }
 
     accumulateDrawInfoStats(drawInfo);
@@ -508,7 +509,8 @@ void Batcher2d::generateBatch(RenderEntity* entity, RenderDrawInfo* drawInfo) {
 
         ia = currMeshBuffer->requireFreeIA(getDevice());
         indexCount = currMeshBuffer->getIndexOffset() - _indexStart;
-        if (ia == nullptr) {
+        if (ia == nullptr || indexCount == 0) {
+            _pendingVertexCount = 0;
             return;
         }
         indexOffset = _indexStart;
@@ -529,6 +531,10 @@ void Batcher2d::generateBatch(RenderEntity* entity, RenderDrawInfo* drawInfo) {
     curdrawBatch->setInputAssembler(ia);
     curdrawBatch->setFirstIndex(indexOffset);
     curdrawBatch->setIndexCount(indexCount);
+    if (!drawInfo->getIsMeshBuffer()) {
+        curdrawBatch->setVertexCount(_pendingVertexCount);
+        _pendingVertexCount = 0;
+    }
     curdrawBatch->fillPass(_currMaterial, depthStencil, dssHash);
     const auto &passes = curdrawBatch->getPasses();
     if (!passes.empty()) {
@@ -701,6 +707,7 @@ void Batcher2d::reset() {
 
     _currMeshBuffer = nullptr;
     _indexStart = 0;
+    _pendingVertexCount = 0;
     _currHash = 0;
     _currLayer = 0;
     _currMaterial = nullptr;

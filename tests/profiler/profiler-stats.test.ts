@@ -83,7 +83,7 @@ describe('Profiler renderer stats', () => {
         expect(cols * rows / 4).toBe(30);
 
         const profilerSource = fs.readFileSync(profilerSourcePath, 'utf8');
-        expect(profilerSource).toContain('uiVerts > device.numVerts');
+        expect(profilerSource).toContain('(profilerStats.vertcount.counter as PerfCounter).value = device.numVerts');
         expect(profilerSource).toContain('savedByBatching');
         expect(profilerSource).toContain('batcher2D.stats.savedDraws');
     });
