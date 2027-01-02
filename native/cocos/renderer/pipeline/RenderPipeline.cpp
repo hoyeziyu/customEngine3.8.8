@@ -41,6 +41,7 @@
     #include "profiler/DebugRenderer.h"
 #endif
 #include "custom/NativeBuiltinUtils.h"
+#include "core/Root.h"
 #include "scene/Camera.h"
 #include "scene/Skybox.h"
 
@@ -353,7 +354,27 @@ bool RenderPipeline::isOccluded(const scene::Camera *camera, const scene::SubMod
 void RenderPipeline::framegraphGC() {
     static uint64_t frameCount{0U};
     static constexpr uint32_t INTERVAL_IN_SECONDS = 30;
-    if (++frameCount % (INTERVAL_IN_SECONDS * 60) == 0) {
+    static uint32_t lastWindowSizeHash{0U};
+
+    uint32_t windowSizeHash = 0U;
+    auto *root = Root::getInstance();
+    if (root != nullptr) {
+        for (const auto &window : root->getWindows()) {
+            if (window == nullptr) {
+                continue;
+            }
+            windowSizeHash = windowSizeHash * 16777619U ^ window->getWidth();
+            windowSizeHash = windowSizeHash * 16777619U ^ window->getHeight();
+        }
+    }
+
+    const bool windowResized = lastWindowSizeHash != 0U && windowSizeHash != lastWindowSizeHash;
+    lastWindowSizeHash = windowSizeHash;
+
+    ++frameCount;
+    if (windowResized) {
+        framegraph::FrameGraph::gc(1);
+    } else if (frameCount % (INTERVAL_IN_SECONDS * 60) == 0) {
         framegraph::FrameGraph::gc(INTERVAL_IN_SECONDS * 60);
     }
 }
